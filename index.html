@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Typeer is a private, browser-only data converter, model generator, transformer, diff tool and mock data studio." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Typeer — Data to Code Studio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Typeer home">
+        <span class="brand-mark">T</span>
+        <span>
+          <strong>Typeer</strong>
+          <small>Data → Code Studio</small>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <span class="privacy-pill" title="Everything runs locally in your browser">
+          <span class="status-dot"></span> Local only
+        </span>
+        <button class="icon-button" id="openHistoryBtn" title="History (Ctrl+H)" aria-label="Open history">◷</button>
+        <button class="icon-button" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">☼</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">PRIVATE • FAST • NO SIGN-UP</p>
+          <h1>Paste data. Convert it. Generate production-ready code.</h1>
+          <p>Convert between common formats, infer schemas, generate models, transform payloads, compare responses, query JSON and create realistic mock data.</p>
+        </div>
+        <div class="hero-stats" aria-label="Application highlights">
+          <div><strong>13</strong><span>generators</span></div>
+          <div><strong>6</strong><span>data formats</span></div>
+          <div><strong>100%</strong><span>browser-side</span></div>
+        </div>
+      </section>
+
+      <nav class="tool-tabs" aria-label="Tools">
+        <button class="tab active" data-tab="convert">Convert</button>
+        <button class="tab" data-tab="generate">Generate</button>
+        <button class="tab" data-tab="transform">Transform</button>
+        <button class="tab" data-tab="compare">Compare</button>
+        <button class="tab" data-tab="query">Query</button>
+        <button class="tab" data-tab="mock">Mock</button>
+        <button class="tab" data-tab="codecs">Codecs</button>
+      </nav>
+
+      <section class="workspace">
+        <div class="editor-card input-card">
+          <div class="editor-toolbar">
+            <div class="format-group">
+              <label for="inputFormat">Input</label>
+              <select id="inputFormat">
+                <option value="auto">Auto detect</option>
+                <option value="json">JSON</option>
+                <option value="yaml">YAML</option>
+                <option value="xml">XML</option>
+                <option value="csv">CSV</option>
+                <option value="query">Query string</option>
+                <option value="text">Plain text</option>
+              </select>
+              <span id="detectedBadge" class="detected-badge">Waiting for data</span>
+            </div>
+            <div class="toolbar-buttons">
+              <label class="icon-button file-button" title="Open file">
+                ⤒
+                <input id="fileInput" type="file" accept=".json,.yaml,.yml,.xml,.csv,.txt" hidden />
+              </label>
+              <button class="icon-button" id="sampleBtn" title="Load sample">◇</button>
+              <button class="icon-button" id="clearBtn" title="Clear input">×</button>
+            </div>
+          </div>
+          <div class="editor-wrap">
+            <div class="line-numbers" id="inputLines">1</div>
+            <textarea id="inputEditor" spellcheck="false" aria-label="Input data" placeholder='Paste JSON, YAML, XML, CSV or a query string…'></textarea>
+          </div>
+          <div class="editor-footer">
+            <span id="inputStats">0 characters</span>
+            <span id="validationState" class="validation neutral">No input</span>
+          </div>
+        </div>
+
+        <div class="center-actions">
+          <button id="runBtn" class="run-button" title="Run (Ctrl+Enter)">
+            <span>Run</span>
+            <kbd>Ctrl ↵</kbd>
+          </button>
+          <button id="swapBtn" class="round-button" title="Swap input and output">⇄</button>
+        </div>
+
+        <div class="editor-card output-card">
+          <div class="editor-toolbar">
+            <div class="format-group output-options" id="convertOptions">
+              <label for="outputFormat">Output</label>
+              <select id="outputFormat">
+                <option value="json">JSON</option>
+                <option value="yaml">YAML</option>
+                <option value="xml">XML</option>
+                <option value="csv">CSV</option>
+                <option value="query">Query string</option>
+              </select>
+              <label class="compact-check"><input id="prettyOutput" type="checkbox" checked /> Pretty</label>
+            </div>
+
+            <div class="format-group output-options hidden" id="generateOptions">
+              <label for="generatorFormat">Target</label>
+              <select id="generatorFormat">
+                <option value="typescript">TypeScript</option>
+                <option value="csharp">C#</option>
+                <option value="go">Go</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="kotlin">Kotlin</option>
+                <option value="rust">Rust</option>
+                <option value="swift">Swift</option>
+                <option value="zod">Zod</option>
+                <option value="jsonschema">JSON Schema</option>
+                <option value="graphql">GraphQL</option>
+                <option value="sql">SQL table</option>
+                <option value="prisma">Prisma</option>
+              </select>
+              <input id="rootName" class="small-input" value="Root" aria-label="Root type name" />
+            </div>
+
+            <div class="format-group output-options hidden" id="transformOptions">
+              <label for="transformAction">Action</label>
+              <select id="transformAction">
+                <option value="sort">Sort keys</option>
+                <option value="flatten">Flatten object</option>
+                <option value="unflatten">Unflatten object</option>
+                <option value="remove-null">Remove nulls</option>
+                <option value="remove-empty">Remove empty values</option>
+                <option value="camel">Keys → camelCase</option>
+                <option value="pascal">Keys → PascalCase</option>
+                <option value="snake">Keys → snake_case</option>
+                <option value="kebab">Keys → kebab-case</option>
+                <option value="redact">Redact secrets</option>
+                <option value="dedupe">Deduplicate arrays</option>
+                <option value="dates">Normalize dates to ISO</option>
+              </select>
+            </div>
+
+            <div class="format-group output-options hidden" id="queryOptions">
+              <label for="queryPath">Path</label>
+              <input id="queryPath" class="query-input" value="$.users[*].email" aria-label="JSON path" />
+            </div>
+
+            <div class="format-group output-options hidden" id="mockOptions">
+              <label for="mockCount">Rows</label>
+              <input id="mockCount" type="number" min="1" max="1000" value="5" class="number-input" />
+              <label class="compact-check"><input id="mockKeepShape" type="checkbox" checked /> Keep shape</label>
+            </div>
+
+            <div class="format-group output-options hidden" id="codecOptions">
+              <label for="codecAction">Codec</label>
+              <select id="codecAction">
+                <option value="base64-encode">Base64 encode</option>
+                <option value="base64-decode">Base64 decode</option>
+                <option value="url-encode">URL encode</option>
+                <option value="url-decode">URL decode</option>
+                <option value="html-encode">HTML entities encode</option>
+                <option value="html-decode">HTML entities decode</option>
+                <option value="js-escape">JavaScript escape</option>
+                <option value="js-unescape">JavaScript unescape</option>
+                <option value="timestamp">Timestamp inspect</option>
+                <option value="hash">SHA-256 hash</option>
+              </select>
+            </div>
+
+            <div class="toolbar-buttons">
+              <button class="icon-button" id="copyBtn" title="Copy output">⧉</button>
+              <button class="icon-button" id="downloadBtn" title="Download output">⇩</button>
+            </div>
+          </div>
+
+          <div id="comparePanel" class="compare-panel hidden">
+            <div class="compare-head">
+              <div>
+                <strong>Comparison input</strong>
+                <span>Paste the second payload</span>
+              </div>
+              <div class="compare-controls">
+                <label class="compact-check"><input id="ignoreArrayOrder" type="checkbox" /> Ignore array order</label>
+                <input id="ignorePaths" class="small-input wide" placeholder="Ignore paths: metadata.time,id" />
+              </div>
+            </div>
+            <textarea id="compareEditor" spellcheck="false" placeholder="Paste second JSON payload…"></textarea>
+          </div>
+
+          <div class="editor-wrap output-wrap">
+            <div class="line-numbers" id="outputLines">1</div>
+            <textarea id="outputEditor" spellcheck="false" readonly aria-label="Output"></textarea>
+          </div>
+          <div class="editor-footer">
+            <span id="outputStats">0 characters</span>
+            <span id="operationState" class="validation neutral">Ready</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature-strip">
+        <article>
+          <span class="feature-icon">⌁</span>
+          <div><strong>Smart inference</strong><p>Detects nested types, optional fields and nullable values from arrays.</p></div>
+        </article>
+        <article>
+          <span class="feature-icon">◫</span>
+          <div><strong>Secret redaction</strong><p>Masks passwords, tokens, API keys, cookies and authorization headers.</p></div>
+        </article>
+        <article>
+          <span class="feature-icon">↯</span>
+          <div><strong>Keyboard first</strong><p>Run with Ctrl+Enter, open history with Ctrl+H and copy instantly.</p></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <aside id="historyDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div><strong>Recent work</strong><span>Stored only in this browser</span></div>
+        <button class="icon-button" data-close-drawer>×</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <button id="clearHistoryBtn" class="secondary-button full">Clear history</button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
